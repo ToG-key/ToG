@@ -11,8 +11,6 @@ return stack.includes('console')||stack.includes('eval')||stack.includes('VM')||
 }
 function isFromAsync(){
 const stack=new Error().stack||'';
-// [ĐÃ SỬA] Bỏ chặn Promise và setTimeout để code async (fetch token, gọi API) chạy bình thường.
-// Chỉ chặn các tool tự động can thiệp từ bên ngoài vào Console.
 return stack.includes('console')||stack.includes('eval')||stack.includes('VM');
 }
 const origSetTimeout=window.setTimeout;
