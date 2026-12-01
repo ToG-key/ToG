@@ -3,6 +3,87 @@
 <head>
 <script src="https://tog-f1.github.io/adt/adt.js"></script>
     <script>
+(function blockKeyCreationOnDevTools() {
+    'use strict';
+
+    let isDevToolsOpen = false;
+    const threshold = 160;
+
+    function checkDevTools() {
+        const widthThreshold = window.outerWidth - window.innerWidth > threshold;
+        const heightThreshold = window.outerHeight - window.innerHeight > threshold;
+
+        if (widthThreshold || heightThreshold) {
+            return true;
+        }
+
+        const start = performance.now();
+        debugger;
+        const end = performance.now();
+
+        if (end - start > 100) {
+            return true;
+        }
+
+        return false;
+    }
+
+    function blockAction() {
+        const getKeyBtn = document.getElementById('getKeyBtn');
+        if (getKeyBtn) {
+            getKeyBtn.disabled = true;
+            getKeyBtn.style.opacity = '0.5';
+            getKeyBtn.style.cursor = 'not-allowed';
+            getKeyBtn.textContent = '🔒 Đã chặn (Đóng DevTools để tiếp tục)';
+
+            getKeyBtn.onclick = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                alert('⚠️ Vui lòng đóng DevTools (F12) để có thể lấy Key!');
+                return false;
+            };
+        }
+    }
+
+    function restoreAction() {
+        const getKeyBtn = document.getElementById('getKeyBtn');
+        if (getKeyBtn && getKeyBtn.disabled && !isDevToolsOpen) {
+            getKeyBtn.disabled = false;
+            getKeyBtn.style.opacity = '1';
+            getKeyBtn.style.cursor = 'pointer';
+            getKeyBtn.innerHTML = `<span class="spinner"></span><span class="btn-label">🔑 Lấy Key</span>`;
+            getKeyBtn.onclick = null;
+        }
+    }
+
+    let checkCount = 0;
+    function monitorDevTools() {
+        checkCount++;
+        if (checkCount % 60 === 0) {
+            const isOpen = checkDevTools();
+
+            if (isOpen && !isDevToolsOpen) {
+                isDevToolsOpen = true;
+                blockAction();
+            } else if (!isOpen && isDevToolsOpen) {
+                isDevToolsOpen = false;
+                restoreAction();
+            }
+        }
+        requestAnimationFrame(monitorDevTools);
+    }
+
+    window.addEventListener('load', () => {
+        if (checkDevTools()) {
+            isDevToolsOpen = true;
+            blockAction();
+        }
+        monitorDevTools();
+    });
+
+})();
+</script>
+    <script>
 (function(){
 'use strict';
 function isFromConsole(){
