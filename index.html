@@ -11,7 +11,9 @@ return stack.includes('console')||stack.includes('eval')||stack.includes('VM')||
 }
 function isFromAsync(){
 const stack=new Error().stack||'';
-return stack.includes('setTimeout')||stack.includes('setInterval')||stack.includes('requestAnimationFrame')||stack.includes('Promise')||stack.includes('queueMicrotask');
+// [ĐÃ SỬA] Bỏ chặn Promise và setTimeout để code async (fetch token, gọi API) chạy bình thường.
+// Chỉ chặn các tool tự động can thiệp từ bên ngoài vào Console.
+return stack.includes('console')||stack.includes('eval')||stack.includes('VM');
 }
 const origSetTimeout=window.setTimeout;
 window.setTimeout=function(handler,delay,...args){
@@ -71,10 +73,7 @@ if(isFromConsole()){
 console.warn('🔒 Chặn fetch từ Console');
 return Promise.reject(new Error('Fetch bị chặn'));
 }
-if(isFromAsync()){
-console.warn('🔒 Chặn fetch từ async');
-return Promise.reject(new Error('Fetch bị chặn từ async'));
-}
+// [ĐÃ SỬA] Bỏ kiểm tra isFromAsync() ở đây để fetch hợp lệ từ app chạy được
 return origFetch.apply(this,args);
 };
 const origXHROpen=XMLHttpRequest.prototype.open;
@@ -84,11 +83,7 @@ console.warn('🔒 Chặn XHR từ Console');
 this.abort();
 return;
 }
-if(isFromAsync()){
-console.warn('🔒 Chặn XHR từ async');
-this.abort();
-return;
-}
+// [ĐÃ SỬA] Bỏ kiểm tra isFromAsync() ở đây để XHR hợp lệ chạy được
 return origXHROpen.apply(this,[method,url,...rest]);
 };
 Object.defineProperty(window,'name',{
