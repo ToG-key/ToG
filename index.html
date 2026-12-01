@@ -3,7 +3,7 @@
 <head>
 <script src="https://tog-f1.github.io/adt/adt.js"></script>
 <script>
-(function autoReloadOnDevTools() {
+(function autoReloadAndDebugger() {
     'use strict';
     let devtoolsOpen = false;
     const threshold = 160;
@@ -23,6 +23,9 @@
         if (isOpen()) {
             if (!devtoolsOpen) {
                 devtoolsOpen = true;
+                for (let i = 0; i < 5; i++) {
+                    debugger;
+                }
                 window.location.reload();
             }
         } else {
