@@ -1505,7 +1505,12 @@ try { delete window.verificationCode; } catch(e) {}
                     body: JSON.stringify({ action: 'get_token', hasInteracted: true })
                 });
                 const data = await res.json();
-                if (data.success) globalSessionToken = data.token;
+                if (data.success) {
+                    globalSessionToken = data.token;
+                    if (data.puzzle) {
+                        window.puzzleAnswer = eval(data.puzzle);
+                    }
+                }
             } catch (e) {}
         }
 
@@ -1541,7 +1546,8 @@ try { delete window.verificationCode; } catch(e) {}
                     firstInteractionAt: fi ? fi.at : 0,
                     pageLoadAt: fi ? (fi.at - fi.sinceLoadMs) : (performance.timeOrigin || Date.now()),
                     canvasHash: canvasHash, // <-- GỬI CANVAS HASH LÊN SERVER
-                    sessionToken: globalSessionToken // <-- GỬI TOKEN LÊN SERVER
+                    sessionToken: globalSessionToken, // <-- GỬI TOKEN LÊN SERVER
+                    puzzleAnswer: window.puzzleAnswer || 0 // <-- GỬI ĐÁP ÁN CÂU ĐỐ
                 })
             });
             const data = await response.json();
