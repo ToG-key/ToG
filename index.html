@@ -1508,7 +1508,16 @@ try { delete window.verificationCode; } catch(e) {}
                 if (data.success) {
                     globalSessionToken = data.token;
                     if (data.puzzle) {
-                        window.puzzleAnswer = eval(data.puzzle);
+                        // Tự parse câu đố thay vì dùng eval (bị anti-bypass chặn)
+                        const parts = data.puzzle.split(' ');
+                        const a = parseInt(parts[0]);
+                        const op = parts[1];
+                        const b = parseInt(parts[2]);
+                        let ans = 0;
+                        if (op === '+') ans = a + b;
+                        else if (op === '-') ans = a - b;
+                        else if (op === '*') ans = a * b;
+                        window.puzzleAnswer = ans;
                     }
                 }
             } catch (e) {}
